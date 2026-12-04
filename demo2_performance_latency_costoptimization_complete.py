@@ -64,15 +64,15 @@ def rag_search(query: str) -> str:
     """Search company policy with filtering"""
     # print(f"\n rag_search()...")
     results = vectorstore.similarity_search_with_score(query, k=2)
-    # for doc, score in results:
-    #     print(f"content: {doc.page_content} (Score: {score})")
+    for doc, score in results:
+        print(f"content: {doc.page_content} (Score: {score})")
 
     if not results:
         return "NO_CONTEXT"
 
     # 🔥 KEY LOGIC: threshold
-    # threshold = 0.5  # adjust for demo
-    threshold = 1.2  # adjust for demo
+    threshold = 0.5  # adjust for demo
+    # threshold = 1.2  # adjust for demo
     # NOTE:
     # FAISS returns distance, not similarity.
     # Lower score = More similar.
@@ -306,6 +306,20 @@ def estimate_cost(input_text: str, output_text: str):
         "cost_per_1k_queries": f"${(total_cost * 1000):.4f}"
     }
 
+# Tool routing
+def post_tool_router(state: AgentState):
+    # print(f"\n post_tool_router...")
+    last_msg = state["messages"][-1]
+    retry_count = state.get("retry_count", 0)
+
+    if "NO_CONTEXT" in str(last_msg):
+        if retry_count < MAX_RETRIES:
+            return "retry"
+        else:
+            return "agent"
+
+    return "agent"
+
 # -------------------------
 # BUILD GRAPH (EXTENDED)
 # -------------------------
@@ -324,21 +338,6 @@ graph.add_conditional_edges(
     should_continue,
     {"tools": "tools", END: "evaluate"},
 )
-
-# Tool routing
-def post_tool_router(state: AgentState):
-    # print(f"\n post_tool_router...")
-    last_msg = state["messages"][-1]
-    retry_count = state.get("retry_count", 0)
-
-    if "NO_CONTEXT" in str(last_msg):
-        if retry_count < MAX_RETRIES:
-            return "retry"
-        else:
-            return "agent"
-
-    return "agent"
-
 
 graph.add_conditional_edges(
     "tools",
@@ -366,10 +365,14 @@ CACHE = {}
 
 def get_cache(query: str):
     """Return cached response if exists"""
+    print(f"get_cache({query})")
+
     return CACHE.get(query)
 
 def set_cache(query: str, response: str):
     """Store response in cache"""
+    print(f"set_cache({query})")
+
     CACHE[query] = response
 
 
@@ -399,9 +402,14 @@ def invoke_with_metrics(query: str, optimized: bool = False):
     # -------------------------
     # CACHE CHECK (Optimization)
     # -------------------------
+    print(f"Optimized: {optimized}")
     if optimized:
+        print(f"Fetching from cache...")
         cached = get_cache(query)
+        print(f"Cached: {cached}")
+
         if cached:
+            print("Returning cached results...")
             return {
                 "response": cached,
                 "latency": 0,
@@ -440,6 +448,7 @@ def invoke_with_metrics(query: str, optimized: bool = False):
     # CACHE STORE
     # -------------------------
     if optimized:
+        print(f"Storing in cache...")
         set_cache(query, response)
 
     return {
@@ -518,20 +527,38 @@ def demo8_request_flow():
 def demo9_final_comparison():
     print("\n=== Demo 9: Final System Comparison ===")
 
+    # Reset the cache.
+    global CACHE
+
     query = "Explain reimbursement policy in detail"
+    CACHE = {}
 
     baseline = invoke_with_metrics(query, optimized=False)
-    optimized = invoke_with_metrics(query, optimized=True)
 
     print("\n--- BASELINE ---")
+    print(f"Current Cache: {CACHE}")
+
     print("Latency:", baseline["latency"])
     print("Tokens:", baseline["tokens"])
-    print("Cached:", baseline["cached"])
+    print("Fetched from Cache:", baseline["cached"])
+
+    optimized = invoke_with_metrics(query, optimized=True)
 
     print("\n--- OPTIMIZED ---")
+    print(f"Current Cache: {CACHE}")
+
     print("Latency:", optimized["latency"])
     print("Tokens:", optimized["tokens"])
-    print("Cached:", optimized["cached"])
+    print("Fetched from Cache:", optimized["cached"])
+
+    cached_response = invoke_with_metrics(query, optimized=True)
+
+    print("\n--- Cached Response ---")
+    print(f"Current Cache: {CACHE}")
+
+    print("Latency:", cached_response["latency"])
+    print("Tokens:", cached_response["tokens"])
+    print("Fetched from Cache:", cached_response["cached"])
 
 
 # -------------------------
