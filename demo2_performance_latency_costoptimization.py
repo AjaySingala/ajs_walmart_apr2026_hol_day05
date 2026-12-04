@@ -392,9 +392,14 @@ def invoke_with_metrics(query: str, optimized: bool = False):
     # -------------------------
     # CACHE CHECK (Optimization)
     # -------------------------
+    print(f"Optimized: {optimized}")
     if optimized:
+        print(f"Fetching from cache...")
         cached = get_cache(query)
+        print(f"Cached: {cached}")
+
         if cached:
+            print("Returning cached results...")
             return {
                 "response": cached,
                 "latency": 0,
@@ -433,6 +438,7 @@ def invoke_with_metrics(query: str, optimized: bool = False):
     # CACHE STORE
     # -------------------------
     if optimized:
+        print(f"Storing in cache...")
         set_cache(query, response)
 
     return {
@@ -506,25 +512,43 @@ def demo8_request_flow():
 
 
 # -------------------------
-# DEMO 9: FINAL SYSTEM COMPARISON
+# DEMO 9: FINAL SYSTEM COMPARISONf
 # -------------------------
 def demo9_final_comparison():
     print("\n=== Demo 9: Final System Comparison ===")
 
+    # Reset the cache.
+    global CACHE
+
     query = "Explain reimbursement policy in detail"
+    CACHE = {}
 
     baseline = invoke_with_metrics(query, optimized=False)
-    optimized = invoke_with_metrics(query, optimized=True)
 
     print("\n--- BASELINE ---")
+    print(f"Current Cache: {CACHE}")
+
     print("Latency:", baseline["latency"])
     print("Tokens:", baseline["tokens"])
-    print("Cached:", baseline["cached"])
+    print("Fetched from Cache:", baseline["cached"])
+
+    optimized = invoke_with_metrics(query, optimized=True)
 
     print("\n--- OPTIMIZED ---")
+    print(f"Current Cache: {CACHE}")
+
     print("Latency:", optimized["latency"])
     print("Tokens:", optimized["tokens"])
-    print("Cached:", optimized["cached"])
+    print("Fetched from Cache:", optimized["cached"])
+
+    cached_response = invoke_with_metrics(query, optimized=True)
+
+    print("\n--- Cached Response ---")
+    print(f"Current Cache: {CACHE}")
+
+    print("Latency:", cached_response["latency"])
+    print("Tokens:", cached_response["tokens"])
+    print("Fetched from Cache:", cached_response["cached"])
 
 
 # -------------------------

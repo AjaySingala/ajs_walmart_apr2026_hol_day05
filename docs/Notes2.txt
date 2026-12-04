@@ -1,0 +1,108 @@
+System Message: Default behavior
+User Message: what we provide as instructions
+AI Message: LLM/AI Model returns
+
+Input:
+The fox jumped over the
+
+top-p = 0.9 (90%)
+Round 1 input: The fox jumped over the
+List of probable words:
+chair	0.05
+fence	0.15
+dog		0.20
+lazy	0.35
+cat		0.25
+:
+:
+:
+:
+river	0.001
+cloud	0.0002
+understand	0.00001
+:
+
+Round 2 input: The fox jumped over the lazy
+cat		0.20
+bear	0.08
+lion	0.01
+boy		0.21
+dog		0.35
+:
+:
+:
+:
+
+Round 3 input: The fox jumped over the lazy dog
+a
+that
+c
+d
+:
+Round 4 input: The fox jumped over the lazy dog that
+Round 5 input: The fox jumped over the lazy dog that was
+Round 6 input: The fox jumped over the lazy dog that was sleeping
+
+top-k: the size of the list.
+
+---
+The word Bank:
+Financial bank
+The bank of a river
+Blood bank
+
+Vectorization & Embeddings.
+
+Tokenization
+Chunking
+Embeddings
+Vectorization
+
+Splitting the document/sentence into smaller pieces.
+- word
+- sentence
+- paragraph
+- page
+- section
+
+Give the chunks to embedding
+
+RAG vs Fine tuning:
+GPT from OpenAI
+Legal Services Firm
+
+Their own models:
+LegalAI model
+
+Creating own model scratch:
+- very costly
+- time consuming
+- lot of resources (servers, people...)
+- data (a lot of it, and costly)
+- clean the data
+- data does not have confidential info
+- train the model to understand the data
+- test the model
+
+They take an existing and re-train it on their data.
+gpt-5.1
+-> retrain it on their data.
+
+Default behavior (System prompt): 
+Act as a personal assistant.
+Provide answers in an easy to understand manner.
+
+New behavior:
+Act as an expert legal service provider.
+Provide answers in a professional manner that is relevant for legal services.....
+
+Provide answers only from your training data and not from anywhere else.
+
+Pros of fine-tuning:
+Once the model ready, you host it on your servers (no access to the outside world).
+
+Llama3b - Meta
+built a -ChatGPT-like application
+hosted their app on their servers
+made it available to its employees
+employees were banned from using any other model/app.
